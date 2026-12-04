@@ -1,4 +1,3 @@
-
 name: Build GameOpt APK
 
 on:
@@ -12,52 +11,72 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Download repository
         uses: actions/checkout@v4
 
-      - name: Set up Java 17
+      - name: Install Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
+      - name: Configure Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: true
+          log-accepted-android-sdk-licenses: false
+          packages: ''
 
-      - name: Accept Android licenses
-        run: yes | sdkmanager --licenses
+      - name: Install Android packages
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
 
-      - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
-
-      - name: Set up Gradle
+      - name: Configure Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Extract project
-        run: unzip -o GameOptAndroid_Movil.zip -d extracted
+      - name: Extract GameOpt
+        run: |
+          unzip -o GameOptAndroid_Movil.zip -d extracted
 
       - name: Configure Java and Kotlin 17
         run: |
-          FILE="extracted/GameOptAndroid/app/build.gradle.kts"
-
-          cat >> "$FILE" <<'EOF'
-
-          tasks.withType<org.gradle.api.tasks.compile.JavaCompile>().configureEach {
-              sourceCompatibility = "17"
-              targetCompatibility = "17"
+          cat > extracted/GameOptAndroid/app/build.gradle.kts <<'EOF'
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
           }
 
-          tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-              kotlinOptions {
-                  jvmTarget = "17"
+          android {
+              namespace = "com.gameopt.app"
+              compileSdk = 35
+
+              defaultConfig {
+                  applicationId = "com.gameopt.app"
+                  minSdk = 23
+                  targetSdk = 35
+                  versionCode = 1
+                  versionName = "1.0"
+              }
+
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+          }
+
+          kotlin {
+              jvmToolchain(17)
+              compilerOptions {
+                  jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
               }
           }
           EOF
 
       - name: Build APK
-        run: gradle -p extracted/GameOptAndroid assembleDebug
+        run: |
+          gradle -p extracted/GameOptAndroid assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -66,4 +85,3 @@ jobs:
           path: extracted/GameOptAndroid/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
-          

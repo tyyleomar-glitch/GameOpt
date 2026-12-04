@@ -1,3 +1,4 @@
+
 name: Build GameOpt APK
 
 on:
@@ -22,8 +23,6 @@ jobs:
 
       - name: Set up Android
         uses: android-actions/setup-android@v3
-        with:
-          packages: ''
 
       - name: Install Android SDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
@@ -35,17 +34,24 @@ jobs:
 
       - name: Extract project
         run: unzip -o GameOptAndroid_Movil.zip -d extracted
-        
-      - name: Fix JVM versions
+
+      - name: Force JVM 17
         run: |
           FILE="extracted/GameOptAndroid/app/build.gradle.kts"
           cat >> "$FILE" <<'EOF'
 
-          tasks.withType<JavaCompile>().configureEach {
+          tasks.withType<org.gradle.api.tasks.compile.JavaCompile>().configureEach {
               sourceCompatibility = "17"
               targetCompatibility = "17"
           }
+
+          tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
           EOF
+
       - name: Build APK
         run: gradle -p extracted/GameOptAndroid assembleDebug
 
@@ -54,3 +60,4 @@ jobs:
         with:
           name: GameOpt-APK
           path: extracted/GameOptAndroid/app/build/outputs/apk/debug/app-debug.apk
+          

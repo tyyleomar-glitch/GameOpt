@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GameOpt V4.1 • Rendimiento ligero</title>
+<meta name="theme-color" content="#00f0ff">
+<style>
+:root {
+  --bg: #0a0e17;
+  --card: #111827;
+  --border: #1f2937;
+  --accent: #00f0ff;
+  --accent2: #7c3aed;
+  --text: #e5e7eb;
+  --muted: #9ca3af;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --radius: 16px;
+  --shadow: 0 8px 32px rgba(0, 240, 255, 0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+.app {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 16px 14px 40px;
+}
+header {
+  text-align: center;
+  margin-bottom: 18px;
+}
+.logo {
+  font-size: 30px;
+  font-weight: 800;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: -0.5px;
+}
+.version-badge {
+  display: inline-block;
+  background: rgba(0, 240, 255, 0.15);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 20px;
+  margin-top: 6px;
+  border: 1px solid rgba(0, 240, 255, 0.3);
+}
+.main-toggle {
+  width: 100%;
+  padding: 18px;
+  border: none;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, #1e293b, #0f172a);
+  color: white;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-bottom: 14px;
+  border: 2px solid #334155;
+  transition: all 0.3s ease;
+  position: relative;
+}
+.main-toggle.active {
+  background: linear-gradient(135deg, #065f46, #047857);
+  border-color: var(--success);
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+}
+.main-toggle .status-text {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0.9;
+  margin-top: 4px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: var(--shadow);
+}
+.card h3 {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+.card .value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.card .sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.modes {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.mode-btn {
+  flex: 1;
+  padding: 12px 6px;
+  border: 2px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+.mode-btn.active {
+  border-color: var(--accent);
+  background: rgba(0, 240, 255, 0.1);
+  color: var(--accent);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+}
+.section {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 14px;
+}
+.section h2 {
+  font-size: 15px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.temp-indicator {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--warning);
+  margin-bottom: 8px;
+}
+.tips {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.tips li { margin: 6px 0 6px 18px; }
+.history-item {
+  border-bottom: 1px solid var(--border);
+  padding: 12px 0;
+}
+.history-item:last-child { border-bottom: none; }
+.history-item strong { color: var(--accent); }
+.history-details {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 6px;
+  line-height: 1.45;
+}
+.unavailable {
+  color: var(--warning);
+  font-size: 13px;
+  font-style: italic;
+}
+footer {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 16px;
+}
+.esports-mode * {
+  transition: none !important;
+  animation: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+.esports-mode .card,
+.esports-mode .section,
+.esports-mode .main-toggle {
+  box-shadow: none !important;
+}
+.boost-badge {
+  display: none;
+  background: rgba(16, 185, 129, 0.2);
+  color: var(--success);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 20px;
+  margin-top: 8px;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
+.esports-mode .boost-badge {
+  display: inline-block;
+}
+body.mode-gaming { --accent: #facc15; --accent2: #eab308; }
+body.mode-esports { --accent: #3b82f6; --accent2: #2563eb; }
+body.mode-balanced { --accent: #ef4444; --accent2: #dc2626; }
+body.mode-lowend { --accent: #22c55e; --accent2: #16a34a; }
+body.mode-lowend *, body.mode-lowend *::before, body.mode-lowend *::after {
+  animation: none !important; transition: none !important; scroll-behavior: auto !important;
+  box-shadow: none !important; text-shadow: none !important; filter: none !important;
+}
+body.mode-lowend .fps-bars, body.mode-lowend #fpsChart { display:none !important; }
+body.mode-gaming .logo,
+body.mode-esports .logo,
+body.mode-balanced .logo {
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.fps-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 36px;
+  margin-top: 6px;
+}
+.fps-bars div {
+  flex: 1;
+  background: var(--accent);
+  border-radius: 2px 2px 0 0;
+  opacity: 0.7;
+  min-height: 2px;
+}
+.session-timer {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--accent);
+  text-align: center;
+  margin: 8px 0;
+}
+
+/* Panel de juegos V3.1 */
+/* Categorías de juegos V3.2 */
+.game-result img,.game-card img { object-fit:contain; background:#101827; }
+.game-result .cover-note { color:var(--muted); font-size:10px; margin:5px 0; }
+.game-result .suggestion { color:var(--accent); font-size:11px; font-weight:700; margin:5px 0; }
+.game-result select { width:100%; margin:6px 0; }
+.game-card .favorite-btn { background:#3b2b12; color:#fbbf24; }
+.game-card .game-actions button { min-height:34px; }
+/* Categorías de juegos V3.1 */
+.category-select {
+  width:100%; padding:10px; border-radius:9px; border:1px solid var(--border);
+  background:#101a2b; color:var(--text); font-size:13px; margin:5px 0 9px;
+}
+.category-block { margin:16px 0 18px; }
+.category-heading {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  font-size:14px; font-weight:800; margin-bottom:9px;
+}
+.category-count {
+  font-size:11px; color:var(--muted); background:#172338;
+  padding:4px 8px; border-radius:20px;
+}
+.category-empty {
+  border:1px dashed #334155; border-radius:10px; color:var(--muted);
+  padding:13px; font-size:12px; grid-column:1/-1;
+}
+.game-category-label {
+  display:inline-block; font-size:10px; font-weight:800; letter-spacing:.3px;
+  padding:4px 7px; border-radius:20px; background:rgba(0,240,255,.12);
+  color:var(--accent); margin:2px 0 7px;
+}
+
+.games-section { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin:14px 0; }
+.games-head { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
+.games-head h2 { font-size:16px; }
+.games-search { display:flex; gap:8px; margin:10px 0; }
+.games-search input { min-width:0; flex:1; padding:12px; border-radius:10px; border:1px solid var(--border); background:#0b1220; color:var(--text); font-size:14px; }
+.games-search button,.game-action,.result-btn { border:0; border-radius:10px; padding:11px 13px; background:var(--accent); color:#07111b; font-weight:700; cursor:pointer; }
+.games-note { color:var(--muted); font-size:12px; line-height:1.45; margin:8px 0 12px; }
+.game-results,.games-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.game-result,.game-card { min-width:0; overflow:hidden; border:1px solid var(--border); background:#0b1220; border-radius:12px; }
+.game-result img,.game-card img { width:100%; height:118px; object-fit:cover; display:block; background:#182235; }
+.game-result .game-info,.game-card .game-info { padding:10px; }
+.game-info strong { display:block; font-size:13px; overflow-wrap:anywhere; }
+.game-info small { display:block; color:var(--muted); font-size:11px; margin:4px 0 8px; }
+.game-actions { display:flex; gap:6px; flex-wrap:wrap; }
+.game-actions button { flex:1; min-width:0; padding:8px 7px; border:1px solid var(--border); border-radius:8px; background:#172338; color:var(--text); font-size:11px; font-weight:650; }
+.game-actions button.primary { background:var(--accent); color:#07111b; border-color:transparent; }
+.game-empty { color:var(--muted); font-size:13px; padding:14px 0; grid-column:1/-1; }
+.games-status { color:var(--muted); font-size:12px; min-height:18px; margin:6px 0; }
+.saved-tools { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0; }
+.saved-tools input,.saved-tools select { min-width:0; width:100%; padding:11px; border-radius:9px; border:1px solid var(--border); background:#0b1220; color:var(--text); font-size:12px; }
+.game-actions button.cover-btn { background:#123044; border-color:#1d526b; }
+
+@media(max-width:380px){.game-results,.games-grid{grid-template-columns:1fr 1fr}.game-result img,.game-card img{height:100px}.games-search{flex-wrap:wrap}.games-search button{width:100%}}
+
+@media (max-width: 380px) {
+  .grid { grid-template-columns: 1fr; }
+  .modes { flex-direction: column; }
+}
+
+/* Ajustes visuales y respaldo de imágenes V3.2 */
+.game-result img,.game-card img { object-fit:contain; background:#101827; }
+.game-result .suggestion { color:var(--accent); font-size:11px; font-weight:700; margin:5px 0; }
+.game-result select,.game-card select { width:100%; }
+.game-card .favorite-btn { background:#3b2b12; color:#fbbf24; }
+
+.session-notice {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--muted);
+  background: rgba(17,24,39,.72);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.card .sub + .sub { margin-top: 5px; }
+.android-prep { border-color: rgba(0,240,255,.28); }
+.android-prep p { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 8px 0; }
+.android-prep strong { color: var(--accent); }
+
+
+
+/* V3.7: legibilidad y controles táctiles en pantallas móviles */
+:root { --muted: #cbd5e1; }
+.card h3 { font-size: 12px; color: #cbd5e1; }
+.card .sub { color: #cbd5e1; font-size: 12px; line-height: 1.4; }
+.card .value { font-size: 27px; }
+.games-section { padding: 14px; }
+.game-info { min-width: 0; }
+.game-info strong { font-size: 15px; line-height: 1.35; }
+.game-info small { color: #cbd5e1; font-size: 12px; line-height: 1.4; }
+.game-category-label { font-size: 12px; }
+.category-heading { font-size: 15px; }
+.category-count { color: #e2e8f0; }
+.category-empty { color: #cbd5e1; font-size: 13px; }
+.category-select {
+  min-height: 48px;
+  padding: 11px 12px;
+  color: #f8fafc;
+  font-size: 14px;
+}
+.game-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 10px;
+}
+.game-actions button {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 7px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: #f8fafc;
+  background: #26364d;
+  border: 1px solid #40516b;
+}
+.game-actions button.primary {
+  color: #07111b;
+  background: var(--accent);
+  border-color: transparent;
+}
+.game-actions button.favorite-btn {
+  color: #fde68a;
+  background: #493713;
+  border-color: #78591d;
+}
+.game-actions button.cover-btn {
+  color: #e0f2fe;
+  background: #123044;
+  border-color: #1d6685;
+}
+.game-card, .game-result { width: 100%; }
+.game-card img { height: 150px; }
+.games-grid { grid-template-columns: minmax(0, 1fr); }
+#gamesCategories .category-block { margin: 18px 0 22px; }
+.games-note, .games-status { color: #cbd5e1; font-size: 13px; line-height: 1.45; }
+.games-search input, .saved-tools input, .saved-tools select {
+  min-height: 46px;
+  color: #f8fafc;
+  font-size: 14px;
+}
+.games-search input::placeholder, .saved-tools input::placeholder { color: #aebed1; opacity: 1; }
+.section h2, .games-head h2 { color: #f8fafc; }
+@media (min-width: 620px) {
+  .games-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 420px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card { padding: 12px; }
+  .card .value { font-size: 24px; }
+  .saved-tools { grid-template-columns: 1fr; }
+}
+
+
+/* V3.7: perfiles diferenciados y centro de permisos */
+.mode-details { border-color: rgba(59,130,246,.35); }
+.mode-description { font-size:14px; line-height:1.5; color:var(--text); }
+.mode-status, .permission-state { display:block; margin-top:9px; padding:10px 11px; border-radius:10px; background:#0b1220; border:1px solid var(--border); color:#cbd5e1; font-size:12px; line-height:1.45; }
+.permission-item { padding:12px 0; border-bottom:1px solid var(--border); }
+.permission-item:last-of-type { border-bottom:0; }
+.permission-item strong { font-size:13px; color:var(--text); }
+.permission-item p { color:#cbd5e1; font-size:12.5px; line-height:1.5; margin:5px 0 9px; }
+.permission-btn { width:100%; min-height:46px; padding:11px 14px; border:1px solid #31506d; border-radius:11px; background:#172b43; color:#f8fafc; font-size:13px; font-weight:750; cursor:pointer; touch-action:manipulation; }
+.permission-btn:active { transform:scale(.99); }
+.permission-warning { margin-top:12px; padding:12px; border:1px solid rgba(245,158,11,.45); border-radius:11px; background:rgba(120,75,10,.14); color:#fde68a; font-size:12px; line-height:1.5; }
+.mode-btn { min-height:48px; touch-action:manipulation; }
+@media(max-width:380px) { .modes { flex-direction:column; } .mode-btn { width:100%; } }
+
+
+/* V3.8: gráfica viva, estados y controles táctiles */
+.fps-live-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0 5px;font-size:12px}
+#fpsState{padding:5px 9px;border-radius:999px;background:rgba(59,130,246,.15);color:#93c5fd}
+#fpsSample{color:var(--muted)}
+#fpsChart{display:block;width:100%;height:92px;border-radius:9px;background:rgba(2,6,23,.28);border:1px solid var(--border)}
+button,.mode-btn,.permission-btn{min-height:52px;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+body.mode-esports *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important;box-shadow:none!important}
+body.mode-esports .fps-bars{display:none}
+@media(max-width:420px){.grid{gap:9px}.card{padding:12px}.mode-btn{min-height:56px;font-size:14px}}
+
+
+/* V3.9: confirmación visual antes de abrir la configuración de permisos */
+.permission-modal-backdrop{
+  position:fixed; inset:0; z-index:9999; display:none; align-items:center;
+  justify-content:center; padding:22px; background:rgba(2,6,23,.78);
+  backdrop-filter:blur(5px);
+}
+.permission-modal-backdrop.show{display:flex}
+.permission-modal{
+  width:100%; max-width:360px; padding:20px; border-radius:18px;
+  background:#111827; border:1px solid rgba(0,240,255,.38);
+  box-shadow:0 18px 60px rgba(0,0,0,.55);
+}
+.permission-modal h3{font-size:18px;margin-bottom:9px;color:#f8fafc}
+.permission-modal p{font-size:13px;line-height:1.5;color:#cbd5e1;margin-bottom:17px}
+.permission-modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.permission-modal-actions button{
+  min-height:48px;border-radius:11px;border:1px solid #40516b;
+  background:#26364d;color:#f8fafc;font-weight:750;font-size:13px;
+}
+.permission-modal-actions .accept{background:var(--accent);color:#07111b;border-color:transparent}
+.permission-modal .modal-note{font-size:11px;color:#94a3b8;margin:12px 0 0}
+
+
+/* V4.0: controles individuales, selección múltiple y accesibilidad */
+.settings-grid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.setting-row,.permission-choice{display:flex;align-items:flex-start;gap:11px;padding:12px;border:1px solid var(--border);border-radius:11px;background:#0b1220}
+.setting-row input,.permission-choice input,.game-select-check{width:22px;height:22px;min-width:22px;accent-color:var(--accent);margin-top:1px}
+.setting-row strong,.permission-choice strong{display:block;font-size:13px;color:#f8fafc}
+.setting-row small,.permission-choice small{display:block;color:#cbd5e1;font-size:11px;line-height:1.4;margin-top:3px}
+.settings-actions,.bulk-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.settings-actions button,.bulk-actions button{flex:1;min-width:120px;padding:11px;border:1px solid #40516b;border-radius:10px;background:#26364d;color:#f8fafc;font-weight:700}
+.game-select-line{display:flex;align-items:center;gap:8px;padding:7px 0;color:#e2e8f0;font-size:12px}
+.game-card.selected{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.permission-choice{margin:9px 0 2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">GameOpt</div>
+    <div class="version-badge">VERSIÓN V4.1</div>
+  </header>
+
+  <button class="main-toggle" id="optToggle">
+    OPTIMIZACIÓN DESACTIVADA
+    <span class="status-text" id="optStatus">Pulsa para activar</span>
+    <div class="boost-badge" id="boostBadge">BOOST ACTIVO • Animaciones reducidas</div>
+  </button>
+
+  <div class="session-timer" id="sessionTimer">Sesión: 00:00</div>
+  <div class="session-notice" id="sessionNotice" role="status" aria-live="polite">
+    La sesión y tus juegos se guardan en este dispositivo. V4.1 conserva preferencias cuando el navegador permite el almacenamiento.
+  </div>
+
+  <section class="section stats-heading" style="padding:12px 14px;margin-bottom:10px"><h2 style="margin:0">📊 Estadísticas del dispositivo</h2><p class="games-note" style="margin:5px 0 0">Datos disponibles para GameOpt; los FPS mostrados son de esta interfaz, no del juego.</p></section>
+  <div class="grid">
+    <div class="card">
+      <h3>FPS de la interfaz</h3>
+      <div class="value" id="fps">--</div>
+      <div class="sub">Fluidez de GameOpt; no mide los FPS del juego.</div>
+      <div class="fps-live-head"><strong id="fpsState" role="status" aria-live="polite">Esperando</strong><span id="fpsSample">Sin muestras</span></div>
+      <canvas id="fpsChart" height="92" aria-label="Gráfica de FPS medidos de GameOpt"></canvas>
+      <div class="fps-bars" id="fpsBars" hidden></div>
+      <div class="sub">Los FPS del juego no son accesibles desde este HTML.</div>
+    </div>
+    <div class="card">
+      <h3>RAM del dispositivo</h3>
+      <div class="value" id="ram">--</div>
+      <div class="sub" id="ramSub">Información aproximada</div>
+      <div class="sub" id="ramDetail">No representa la RAM libre.</div>
+    </div>
+    <div class="card">
+      <h3>CPU disponible</h3>
+      <div class="value" id="cores">--</div>
+      <div class="sub" id="cpuSub">Núcleos lógicos informados por el navegador</div>
+      <div class="sub">No indica el uso actual del procesador.</div>
+    </div>
+    <div class="card">
+      <h3>Índice estimado</h3>
+      <div class="value" id="perf">--</div>
+      <div class="sub" id="perfSub">Estimación de la fluidez de GameOpt</div>
+      <div class="sub">No es una medición real del teléfono ni del juego.</div>
+    </div>
+    <div class="card" id="batteryCard">
+      <h3>Batería</h3>
+      <div class="value" id="battery">--</div>
+      <div class="sub" id="batterySub">Estado</div>
+    </div>
+    <div class="card" id="networkCard">
+      <h3>Red</h3>
+      <div class="value" id="network">--</div>
+      <div class="sub" id="networkSub">Conexión</div>
+    </div>
+  </div>
+
+  <section class="section" id="featureSettings">
+    <h2>☑️ Controles individuales</h2>
+    <p class="games-note">Activa o desactiva cada apartado por separado. Estas casillas controlan lo que GameOpt muestra o ejecuta dentro de esta página; no fuerzan ajustes del teléfono ni de otros juegos.</p>
+    <div class="settings-grid">
+      <label class="setting-row"><input type="checkbox" data-feature="fps" checked><span><strong>Monitor FPS de GameOpt</strong><small>Mide los cuadros de esta interfaz, no los FPS del juego.</small></span></label>
+      <label class="setting-row"><input type="checkbox" data-feature="stats" checked><span><strong>Estadísticas del dispositivo</strong><small>Muestra los datos que el navegador permite consultar.</small></span></label>
+      <label class="setting-row"><input type="checkbox" data-feature="battery" checked><span><strong>Estado de batería</strong><small>Consulta el nivel si el navegador ofrece esa API.</small></span></label>
+      <label class="setting-row"><input type="checkbox" data-feature="network" checked><span><strong>Estado de red</strong><small>Actualiza conexión y tipo de red cuando están disponibles.</small></span></label>
+      <label class="setting-row"><input type="checkbox" data-feature="tips" checked><span><strong>Consejos rápidos</strong><small>Muestra recomendaciones según los datos disponibles.</small></span></label>
+      <label class="setting-row"><input type="checkbox" data-feature="haptics" checked><span><strong>Vibración táctil</strong><small>Usa vibración breve si el dispositivo y navegador lo permiten.</small></span></label>
+    </div>
+    <div class="settings-actions"><button type="button" id="featuresAllOn">Activar todos</button><button type="button" id="featuresAllOff">Desactivar todos</button></div>
+    <div class="games-status" id="featureStatus" role="status" aria-live="polite">Preferencias individuales listas.</div>
+  </section>
+
+  <div class="modes">
+    <button class="mode-btn" data-mode="gaming">Modo Gaming</button>
+    <button class="mode-btn" data-mode="esports">Modo eSports</button>
+    <button class="mode-btn" data-mode="balanced">Modo Equilibrado</button>
+    <button class="mode-btn" data-mode="lowend">⚡ Gama baja</button>
+  </div>
+
+  <section class="section mode-details" aria-live="polite">
+    <h2>⚙️ Perfil de rendimiento seleccionado</h2>
+    <div id="modeDescription" class="mode-description">
+      Gaming: perfil orientado a juegos y supervisión de rendimiento.
+    </div>
+    <div class="mode-status" id="nativeModeStatus">
+      Perfil de GameOpt listo. Los cambios del teléfono requieren la integración Android nativa.
+    </div>
+    <p class="games-note" id="lowEndNote">El modo Gama baja reduce el consumo de esta página: apaga animaciones, sombras y el monitor continuo. No puede liberar RAM del sistema, acelerar el procesador ni cambiar los gráficos de otros juegos desde un archivo HTML.</p>
+  </section>
+
+  <section class="games-section" aria-label="Panel de juegos">
+    <div class="games-head"><h2>🎮 Mis juegos</h2><span class="version-badge">PANEL V4.1</span></div>
+    <p class="games-note">Busca el nombre del juego. GameOpt buscará coincidencias e imágenes disponibles y propondrá una categoría automáticamente. Revisa la portada antes de agregar.</p>
+    <div class="games-search">
+      <input id="gameSearchInput" type="search" placeholder="Ej. Free Fire, Roblox, Minecraft" autocomplete="off">
+      <button id="gameSearchBtn" type="button">Buscar</button>
+    </div>
+    <div class="games-status" id="gamesStatus" aria-live="polite">La categoría se sugerirá automáticamente al buscar.</div>
+    <div class="game-results" id="gameResults"></div>
+    <div class="saved-tools">
+      <input id="savedGameSearch" type="search" placeholder="Buscar entre mis juegos guardados…" autocomplete="off" aria-label="Buscar juegos guardados">
+      <select id="savedGameFilter" aria-label="Filtrar juegos guardados">
+        <option value="all">Todas las categorías</option><option value="gaming">Gaming</option><option value="sports">Sports</option><option value="balanced">Equilibrado</option><option value="favorites">Favoritos</option>
+      </select>
+    </div>
+    <div class="bulk-actions">
+      <button type="button" id="selectAllGames">Seleccionar todos</button>
+      <button type="button" id="clearGameSelection">Quitar selección</button>
+      <button type="button" id="deleteSelectedGames">Eliminar seleccionados</button>
+    </div>
+    <div class="games-status" id="selectionStatus" aria-live="polite">0 juegos seleccionados.</div>
+    <div class="games-status" id="savedGamesStatus">Puedes buscar por nombre y filtrar la lista guardada.</div>
+    <div style="margin:16px 0 8px;font-weight:800;font-size:14px">Mis juegos por categoría</div>
+    <div id="gamesCategories">
+      <section class="category-block">
+        <div class="category-heading">🎮 Gaming <span class="category-count" id="count-gaming">0 juegos</span></div>
+        <div class="games-grid" id="gamesGrid-gaming"><div class="category-empty">Todavía no hay juegos Gaming.</div></div>
+      </section>
+      <section class="category-block">
+        <div class="category-heading">🏅 Sports <span class="category-count" id="count-sports">0 juegos</span></div>
+        <div class="games-grid" id="gamesGrid-sports"><div class="category-empty">Todavía no hay juegos Sports.</div></div>
+      </section>
+      <section class="category-block">
+        <div class="category-heading">⚖️ Equilibrado <span class="category-count" id="count-balanced">0 juegos</span></div>
+        <div class="games-grid" id="gamesGrid-balanced"><div class="category-empty">Todavía no hay juegos Equilibrados.</div></div>
+      </section>
+      <section class="category-block">
+        <div class="category-heading">⭐ Favoritos <span class="category-count" id="count-favorites">0 juegos</span></div>
+        <div class="games-grid" id="gamesGrid-favorites"><div class="category-empty">Todavía no hay favoritos.</div></div>
+      </section>
+    </div>
+  </section>
+
+  <button class="main-toggle" id="bgToggle" style="margin-bottom:14px; font-size:16px; padding:14px;">
+    SEGUNDO PLANO DESACTIVADO
+    <span class="status-text" id="bgStatus">Actívalo para conservar la sesión al volver a GameOpt</span>
+  </button>
+
+  <section class="section android-prep" id="androidPermissions">
+    <h2>🔐 Permisos de Android</h2>
+    <p><strong>Centro de configuración:</strong> aquí podrás preparar los permisos que necesitará la futura app nativa de GameOpt.</p>
+    <div class="permission-item">
+      <strong>1. Acceso al uso de aplicaciones</strong>
+      <p>Permite identificar qué aplicación está en primer plano y asociar las mediciones con ella. No entrega por sí solo los FPS reales.</p>
+      <label class="permission-choice"><input type="checkbox" data-permission-choice="usage"><span><strong>Marcar acceso de uso como necesario</strong><small>Solo registra que quieres configurar este permiso; no significa que Android ya lo haya concedido.</small></span></label>
+      <button type="button" class="permission-btn" data-permission="usage">Configurar acceso de uso</button>
+    </div>
+    <div class="permission-item">
+      <strong>2. Mostrar sobre otras aplicaciones (opcional)</strong>
+      <p>Se usaría para mostrar un pequeño panel flotante de GameOpt. No es necesario para medir FPS y debe poder apagarse.</p>
+      <label class="permission-choice"><input type="checkbox" data-permission-choice="overlay"><span><strong>Marcar ventana flotante como necesaria</strong><small>Opcional. Actívala solo si realmente quieres usar un panel flotante.</small></span></label>
+      <button type="button" class="permission-btn" data-permission="overlay">Configurar ventana flotante</button>
+    </div>
+    <div class="permission-item">
+      <strong>3. Notificaciones</strong>
+      <p>Para informar cuándo el servicio de supervisión está activo y permitir detenerlo.</p>
+      <label class="permission-choice"><input type="checkbox" data-permission-choice="notifications"><span><strong>Marcar notificaciones como necesarias</strong><small>Solo es una lista de preparación, no confirma el permiso del sistema.</small></span></label>
+      <button type="button" class="permission-btn" data-permission="notifications">Configurar notificaciones</button>
+    </div>
+    <div class="permission-item">
+      <strong>4. Servicio de supervisión</strong>
+      <p>La versión Android deberá implementar un servicio en primer plano con notificación permanente y controles para iniciarlo y detenerlo.</p>
+      <span class="permission-state">Requiere desarrollo nativo Android; este archivo HTML no puede crear ese servicio.</span>
+    </div>
+    <div class="permission-warning">
+      <strong>Importante:</strong> Android no ofrece a una app normal permiso universal para leer los FPS reales de todas las demás aplicaciones. GameOpt solo mostrará FPS reales cuando el dispositivo y una API compatible permitan obtenerlos. Nunca se mostrarán cifras inventadas.
+    </div>
+    <div id="permissionStatus" class="mode-status" role="status" aria-live="polite">
+      Abre los ajustes desde la app Android instalada. Si estás usando el archivo HTML, los botones mostrarán las limitaciones.
+    </div>
+  </section>
+
+  <div class="section" id="tipsSection">
+    <h2>Consejos Rápidos</h2>
+    <ul class="tips" id="tipsList">
+      <li>Activa Optimización para empezar la sesión.</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <h2>Historial de Actualizaciones</h2>
+    <div id="history"></div>
+  </div>
+
+  <div class="section">
+    <h2>Control de Temperatura</h2>
+    <div class="temp-indicator" id="temp">No disponible</div>
+    <p class="unavailable">Los navegadores no tienen acceso a sensores de temperatura. Solo consejos prácticos.</p>
+    <ul class="tips">
+      <li>Evita jugar bajo el sol o en ambientes muy calurosos.</li>
+      <li>Quita la funda del teléfono si se calienta mucho.</li>
+      <li>Reduce el brillo de la pantalla y desactiva vibración si no la necesitas.</li>
+      <li>Si el dispositivo se calienta, pausa 5-10 minutos.</li>
+      <li>Cierra apps en segundo plano antes de sesiones largas.</li>
+      <li>Usa cargador de baja potencia o juega con batería si es posible.</li>
+    </ul>
+  </div>
+
+  <footer>
+    GameOpt • Centro de optimización gaming para móviles<br>
+    Funciones disponibles en el navegador • Los perfiles no cambian ajustes internos de otros juegos • V4.1
+  </footer>
+</div>
+
+  <div class="permission-modal-backdrop" id="permissionConfirm" role="dialog"
+       aria-modal="true" aria-labelledby="permissionConfirmTitle"
+       aria-describedby="permissionConfirmText">
+    <div class="permission-modal">
+      <h3 id="permissionConfirmTitle">¿Deseas continuar?</h3>
+      <p id="permissionConfirmText">GameOpt te explicará qué permiso se necesita antes de continuar.</p>
+      <div class="permission-modal-actions">
+        <button type="button" id="permissionCancel">No, cancelar</button>
+        <button type="button" class="accept" id="permissionAccept">Sí, continuar</button>
+      </div>
+      <p class="modal-note">Puedes cancelar en cualquier momento. Android puede mostrar otra pantalla para confirmar el permiso.</p>
+    </div>
+  </div>
+
+<script>
+const state = {
+  optimization: false,
+  mode: 'gaming',
+  lowEnd: false,
+  background: false,
+  version: '3.9',
+  sessionStart: null,
+  fpsHistory: [],
+  features: {fps:true,stats:true,battery:true,network:true,tips:true,haptics:true},
+  permissionChoices: {usage:false,overlay:false,notifications:false}
+};
+
+const versions = [
+  {version:'4.1',date:'4 de diciembre de 2026',changes:['Nuevo perfil Gama baja: elimina animaciones, sombras y filtros de la interfaz.','El monitor de cuadros deja de ejecutarse cuando está desactivado, la página está en segundo plano o se usa Gama baja.','Avisos claros sobre los límites del HTML: no modifica RAM, CPU ni gráficos de juegos externos.']},
+  {version:'4.0',date:'4 de diciembre de 2026',changes:['Casillas independientes para monitor, estadísticas, batería, red, consejos y vibración.','Lista de preparación individual para permisos Android, separada del estado real de permisos.','Selección múltiple de juegos con seleccionar todos y eliminar seleccionados.','Persistencia de preferencias y mejoras de estabilidad en batería y temporizadores.','Corrección del metadato manifest que estaba mal formado.']},
+  {
+    version: '3.9',
+    date: '3 de diciembre de 2026',
+    changes: [
+      'Los botones de permisos Android ahora muestran una ventana de confirmación Sí/No.',
+      'Al aceptar, se continúa con el flujo de configuración de Android existente; al cancelar, no se abre nada.',
+      'Se puede cerrar la ventana tocando fuera de ella o pulsando Escape.'
+    ]
+  },
+  {
+    version: '3.8',
+    date: '2 de diciembre de 2026',
+    changes: [
+      'Gráfica en vivo basada en cuadros realmente observados en GameOpt, con estados Midiendo, Pausado y Esperando.',
+      'Perfiles eSports, Gaming y Equilibrado refinados y preferencias persistentes.',
+      'Panel de estadísticas y controles táctiles mejorados.',
+      'Avisos explícitos sobre permisos Android y límites de medición desde HTML.'
+    ]
+  },
+  {
+    version: '3.7',
+    date: '3 de diciembre de 2026',
+    changes: [
+      'Centro de permisos Android con explicaciones y accesos guiados.',
+      'Perfiles eSports, Gaming y Equilibrado con objetivos diferenciados.',
+      'Preparación de comunicación con el futuro módulo Android nativo.',
+      'Avisos claros: los permisos no garantizan acceso a FPS reales de otras apps.'
+    ]
+  },
+  {
+    version: '3.6',
+    date: '2 de diciembre de 2026',
+    changes: [
+      'Tarjetas de juegos más amplias y botones táctiles organizados en dos columnas.',
+      'Textos secundarios con mayor contraste y tamaños más legibles.',
+      'Panel de estadísticas más claro y visible al inicio.',
+      'Se conservan los juegos, favoritos y preferencias de V3.5.'
+    ]
+  },
+  {
+    version: '3.5',
+    date: '2 de diciembre de 2026',
+    changes: [
+      'Versiones visibles unificadas en V3.5.',
+      'Guardado con copias de seguridad y recuperación de preferencias y juegos.',
+      'Clasificación automática ampliada y editable.',
+      'Búsqueda y filtros dentro de los juegos guardados.',
+      'Opción de añadir o cambiar portadas manualmente.'
+    ]
+  },
+  {
+    version: '3.4',
+    date: '2 de diciembre de 2026',
+    changes: [
+      'Separación clara entre FPS de GameOpt y FPS de los juegos.',
+      'Información de RAM y CPU con límites y disponibilidad explicados.',
+      'Índice estimado sin presentarlo como medición real del teléfono.',
+      'Recuperación reforzada de sesiones al volver o recargar GameOpt.',
+      'Avisos visibles cuando Android o el navegador suspenden la página.',
+      'Sección de preparación para una futura integración Android nativa.'
+    ]
+  },
+  {
+    version: '3.3',
+    date: '2 de diciembre de 2026',
+    changes: [
+      'Modo segundo plano mejorado: guarda el estado y el inicio de la sesión.',
+      'Temporizador sincronizado al volver desde otra aplicación o pantalla bloqueada.',
+      'Reactivación del bloqueo de pantalla cuando GameOpt vuelve a estar visible.',
+      'Mensajes claros sobre los límites de Android y del navegador.'
+    ]
+  },
+  {
+    version: '3.2',
+    date: '2 de diciembre de 2026',
+    changes: [
+      'Búsqueda de juegos mejorada con coincidencias más precisas y fuentes alternativas de imágenes.',
+      'Sugerencia automática de categoría Gaming, Sports o Equilibrado.',
+      'Puedes corregir la categoría propuesta antes de guardar y cambiarla después.',
+      'Nueva sección de Favoritos separada de las categorías.',
+      'Conservación de los juegos guardados en versiones anteriores.'
+    ]
+  },
+  {
+    version: '3.1',
+    date: '3 de diciembre de 2026',
+    changes: [
+      'Los juegos ahora se organizan en apartados Gaming, eSports y Equilibrado.',
+      'Puedes elegir la categoría antes de agregar un juego.',
+      'Puedes cambiar la categoría de cada juego guardado cuando quieras.',
+      'Cada apartado muestra su propia lista y contador de juegos.'
+    ]
+  },
+  {
+    version: '3.0',
+    date: '2 de diciembre de 2026',
+    changes: [
+      'Nuevo panel para buscar y agregar juegos por nombre.',
+      'Búsqueda automática de portadas mediante Wikipedia cuando hay imágenes disponibles.',
+      'Lista de juegos guardada en el dispositivo.',
+      'Perfiles Gaming, eSports y Equilibrado por juego; eliminar juegos agregados.'
+    ]
+  },
+  {
+    version: '3.1',
+    date: '2 de diciembre de 2026',
+    changes: [
+      'Eliminada la sección de Juegos Favoritos (se implementará de otra forma).',
+      'Limpieza de código relacionado con favoritos, exportación e importación.'
+    ]
+  },
+  {
+    version: '2.0',
+    date: '2 de diciembre de 2026',
+    changes: [
+      'Nueva tarjeta de Batería (nivel y estado de carga).',
+      'Nueva tarjeta de Red (tipo de conexión y estado online).',
+      'Temporizador de sesión que empieza al activar Optimización.',
+      'Gráfico de barras de FPS en tiempo real (últimos 10 segundos).',
+      'Consejos rápidos dinámicos según el estado actual.',
+      'Feedback háptico (vibración) al activar modos y botones principales.',
+      'Mejoras de diseño y más información real del dispositivo.'
+    ]
+  },
+  {
+    version: '1.5',
+    date: '2 de diciembre de 2026',
+    changes: [
+      'El botón de Segundo Plano ahora solicita permisos de notificaciones.',
+      'Combina Wake Lock + permiso de notificaciones cuando es posible.',
+      'Mensajes claros sobre los permisos concedidos y las limitaciones del navegador.',
+      'Mejora en la experiencia al activar el modo segundo plano.'
+    ]
+  },
+  {
+    version: '1.4',
+    date: '2 de diciembre de 2026',
+    changes: [
+      'Cambio de color según el modo seleccionado.',
+      'Modo Gaming: amarillo.',
+      'Modo eSports: azul.',
+      'Modo Equilibrado: rojo.',
+      'Los colores se aplican a la interfaz principal y acentos.'
+    ]
+  },
+  {
+    version: '1.3',
+    date: '2 de diciembre de 2026',
+    changes: [
+      'Las indicaciones de temperatura se movieron al final de la aplicación.',
+      'Mejora en la organización del contenido para mejor experiencia de usuario.'
+    ]
+  },
+  {
+    version: '1.2',
+    date: '2 de diciembre de 2026',
+    changes: [
+      'Nuevo botón de Segundo Plano.',
+      'Usa la Screen Wake Lock API (cuando el navegador la soporta) para mantener la pantalla activa.',
+      'Indicador claro de limitaciones: los navegadores suspenden la ejecución real cuando cambias de app.',
+      'Guardado de la preferencia de segundo plano.',
+      'Mejoras de estabilidad.'
+    ]
+  },
+  {
+    version: '1.1',
+    date: '2 de diciembre de 2026',
+    changes: [
+      'Mejora del Modo eSports: ahora aplica optimizaciones más agresivas en la interfaz.',
+      'Eliminación de sombras, filtros y transiciones cuando el modo eSports está activo.',
+      'Indicador visual de BOOST cuando el Modo eSports está activado.',
+      'Ajuste del cálculo de rendimiento para reflejar la reducción de carga visual.',
+      'Mejoras de estabilidad y respuesta en móviles.'
+    ]
+  },
+  {
+    version: '1.0',
+    date: '2 de diciembre de 2026',
+    changes: [
+      'Lanzamiento inicial de GameOpt.',
+      'Panel de estadísticas de la interfaz y núcleos informados por el navegador.',
+      'Detección de memoria RAM cuando el navegador la proporciona (navigator.deviceMemory).',
+      'Tres modos: Gaming, eSports y Equilibrado.',
+      'Modo eSports reduce animaciones de la interfaz.',
+      'Sección de consejos de temperatura (sin acceso a sensores).',
+      'Historial de actualizaciones preparado para futuras versiones.',
+      'Guardado de preferencias en localStorage.',
+      'Interfaz optimizada para móviles, diseño futurista oscuro.'
+    ]
+  }
+];
+
+// V3.8: historial de versiones visible (faltaba la función en la primera compilación).
+function renderHistory() {
+  const container = document.getElementById('history');
+  if (!container) return;
+  container.innerHTML = '';
+  versions.forEach(item => {
+    const entry = document.createElement('div');
+    entry.className = 'history-item';
+    const title = document.createElement('strong');
+    title.textContent = 'V' + item.version + ' • ' + item.date;
+    const details = document.createElement('ul');
+    details.className = 'history-details';
+    item.changes.forEach(change => {
+      const li = document.createElement('li');
+      li.textContent = change;
+      details.appendChild(li);
+    });
+    entry.appendChild(title);
+    entry.appendChild(details);
+    container.appendChild(entry);
+  });
+}
+
+function vibrate(ms = 30) {
+  if (state.features.haptics && navigator.vibrate) navigator.vibrate(ms);
+}
+
+function safeStorageGet(key) {
+  try { return localStorage.getItem(key); }
+  catch (error) { return null; }
+}
+
+function safeStorageSet(key, value) {
+  try { localStorage.setItem(key, value); return true; }
+  catch (error) { return false; }
+}
+
+// V3.5: copia de seguridad antes de reemplazar datos. Se mantienen las claves originales.
+function saveRecoverable(key, value) {
+  const backupKey = key + '_backup';
+  const current = safeStorageGet(key);
+  if (current !== null) {
+    try { JSON.parse(current); safeStorageSet(backupKey, current); }
+    catch (error) { /* No sobrescribir una copia válida con datos corruptos. */ }
+  }
+  return safeStorageSet(key, value);
+}
+function readRecoverable(key, fallback) {
+  const primary = safeStorageGet(key);
+  if (primary !== null) {
+    try { return JSON.parse(primary); } catch (e) {}
+  }
+  const backup = safeStorageGet(key + '_backup');
+  if (backup !== null) {
+    try {
+      const parsed = JSON.parse(backup);
+      safeStorageSet(key, backup);
+      return parsed;
+    } catch (e) {}
+  }
+  return fallback;
+}
+
+function loadPreferences() {
+  const recoveredPrefs = readRecoverable('gameopt_prefs', null);
+  if (recoveredPrefs) {
+    try {
+      const prefs = recoveredPrefs;
+      state.optimization = !!prefs.optimization;
+      state.mode = ['gaming','esports','balanced','lowend'].includes(prefs.mode) ? prefs.mode : 'gaming';
+      state.background = !!prefs.background;
+      if (prefs.features && typeof prefs.features === 'object') state.features = {...state.features, ...prefs.features};
+      if (prefs.permissionChoices && typeof prefs.permissionChoices === 'object') state.permissionChoices = {...state.permissionChoices, ...prefs.permissionChoices};
+      state.sessionStart = Number.isFinite(Number(prefs.sessionStart)) && Number(prefs.sessionStart) > 0
+        ? Number(prefs.sessionStart) : null;
+    } catch (error) {
+      state.optimization = false;
+      state.mode = 'gaming';
+      state.background = false;
+      state.sessionStart = null;
+    }
+  }
+  applyState();
+  if (state.optimization && !state.sessionStart) startSession();
+  if (state.background) {
+    const notice = document.getElementById('sessionNotice');
+    if (notice) notice.textContent = 'Preferencia de segundo plano recuperada. Si Android suspendió o cerró GameOpt, la sesión se sincroniza al volver; no hay ejecución continua garantizada.';
+    toggleBackground(true, false);
+  }
+  if (state.optimization) updateSessionTimer();
+}
+
+function savePreferences() {
+  const ok = saveRecoverable('gameopt_prefs', JSON.stringify({
+    optimization: state.optimization,
+    mode: state.mode,
+    background: state.background,
+    features: state.features,
+    permissionChoices: state.permissionChoices,
+    sessionStart: state.sessionStart,
+    savedAt: Date.now()
+  }));
+  if (!ok) {
+    const notice = document.getElementById('sessionNotice');
+    if (notice) notice.textContent = 'Aviso: el navegador bloqueó el almacenamiento. La recuperación de la sesión puede no estar disponible.';
+  }
+  return ok;
+}
+
+
+function renderFeatureControls(){
+  document.querySelectorAll('[data-feature]').forEach(input=>{input.checked=state.features[input.dataset.feature]!==false;});
+  document.querySelectorAll('[data-permission-choice]').forEach(input=>{input.checked=!!state.permissionChoices[input.dataset.permissionChoice];});
+  applyFeatureVisibility();
+}
+function applyFeatureVisibility(){
+  const setVisible=(selector,visible)=>{const el=document.querySelector(selector);if(el)el.hidden=!visible;};
+  setVisible('#fpsChart',state.features.fps);setVisible('#fpsState',state.features.fps);setVisible('#fpsSample',state.features.fps);
+  const fpsCard=document.getElementById('fps')?.closest('.card');if(fpsCard)fpsCard.hidden=!state.features.fps;
+  const statsHeading=document.querySelector('.stats-heading');if(statsHeading)statsHeading.hidden=!state.features.stats;
+  const statsGrid=document.querySelector('.grid');if(statsGrid)statsGrid.hidden=!state.features.stats;
+  const battery=document.getElementById('batteryCard');if(battery)battery.hidden=!state.features.battery;
+  const network=document.getElementById('networkCard');if(network)network.hidden=!state.features.network;
+  const tips=document.getElementById('tipsSection');if(tips)tips.hidden=!state.features.tips;
+}
+function setFeature(feature,enabled){if(!(feature in state.features))return;state.features[feature]=!!enabled;savePreferences();applyFeatureVisibility();if(feature==='stats'&&enabled)updateStats();if(feature==='battery'&&enabled)updateBattery();if(feature==='network'&&enabled)updateNetwork();if(feature==='tips'&&enabled)updateTips();if(feature==='fps'&&enabled){frames=0;lastTime=performance.now();setFpsState('Esperando','Reanudando medición…');if(state.mode!=='lowend'&&!document.hidden)requestAnimationFrame(fpsLoop);}const status=document.getElementById('featureStatus');if(status)status.textContent='Preferencias guardadas en este dispositivo.';}
+
+const MODE_PROFILES = {
+  esports: {
+    title: 'eSports • Fluidez prioritaria',
+    description: 'Reduce animaciones, sombras y efectos de la interfaz GameOpt. En una futura app Android podrá solicitar un perfil de baja carga visual y supervisar la estabilidad. No fuerza más FPS del juego.',
+    nativeConfig: { profile: 'esports', visualEffects: 'minimal', priority: 'responsiveness' }
+  },
+  gaming: {
+    title: 'Gaming • Perfil para juegos',
+    description: 'Perfil pensado para sesiones de juego: supervisión de la aplicación activa, FPS cuando estén disponibles, frecuencia de pantalla y datos de rendimiento. No cambia ajustes internos del juego desde este HTML.',
+    nativeConfig: { profile: 'gaming', monitoring: true, priority: 'game_session' }
+  },
+  balanced: {
+    title: 'Equilibrado • Estabilidad',
+    description: 'Busca una experiencia estable y vigila las variaciones de FPS. La futura app nativa podrá usar estas mediciones para recomendar ajustes; no puede garantizar eliminar todos los bajones.',
+    nativeConfig: { profile: 'balanced', monitoring: true, priority: 'stability' }
+  },
+  lowend: {
+    title: 'Gama baja • Consumo mínimo',
+    description: 'Reduce el trabajo de GameOpt: elimina animaciones, sombras y filtros, y pausa el monitor de cuadros mientras este perfil esté activo. Está pensado para que el panel pese menos mientras juegas.',
+    nativeConfig: { profile: 'lowend', visualEffects: 'off', monitoring: false, priority: 'low_overhead' }
+  }
+};
+
+function updateModePanel() {
+  const profile = MODE_PROFILES[state.mode] || MODE_PROFILES.gaming;
+  const description = document.getElementById('modeDescription');
+  if (description) description.textContent = profile.title + ': ' + profile.description;
+  const status = document.getElementById('nativeModeStatus');
+  if (status) {
+    const native = window.GameOptAndroid;
+    if (native && typeof native.setMode === 'function') {
+      try {
+        const result = native.setMode(profile.nativeConfig);
+        status.textContent = result === false
+          ? 'Android no confirmó la aplicación del perfil. Revisa los permisos y el servicio.'
+          : 'Perfil enviado al módulo Android. La app nativa debe confirmar qué ajustes aplicó.';
+      } catch (error) {
+        status.textContent = 'No se pudo enviar el perfil al módulo Android: ' + error.message;
+      }
+    } else {
+      status.textContent = 'Perfil seleccionado en GameOpt. Para modificar el comportamiento de otras apps hace falta completar el módulo Android nativo.';
+    }
+  }
+}
+
+function requestAndroidPermission(permission) {
+  const status = document.getElementById('permissionStatus');
+  const native = window.GameOptAndroid;
+  if (native && typeof native.openPermissionSettings === 'function') {
+    try {
+      const result = native.openPermissionSettings(permission);
+      status.textContent = result === false
+        ? 'Android no pudo abrir ese ajuste. Puedes buscarlo manualmente en Ajustes.'
+        : 'Solicitud enviada a Android. Concede el permiso solo si entiendes para qué se usará.';
+    } catch (error) {
+      status.textContent = 'No se pudo abrir el ajuste: ' + error.message;
+    }
+    return;
+  }
+  const instructions = {
+    usage: 'En Android: Ajustes → Aplicaciones → Acceso especial de aplicaciones → Acceso a datos de uso → GameOpt. El nombre puede variar según el teléfono.',
+    overlay: 'En Android: Ajustes → Aplicaciones → Acceso especial → Mostrar sobre otras aplicaciones → GameOpt. Actívalo solo si quieres el panel flotante.',
+    notifications: 'En Android: Ajustes → Aplicaciones → GameOpt → Notificaciones → Permitir.'
+  };
+  status.textContent = (instructions[permission] || 'Abre los ajustes de aplicaciones de Android.') +
+    ' Este archivo HTML no puede conceder permisos ni abrir de forma fiable las pantallas protegidas del sistema.';
+}
+
+// V3.9: cada botón muestra primero una pequeña confirmación Sí/No.
+const permissionConfirm = document.getElementById('permissionConfirm');
+const permissionConfirmText = document.getElementById('permissionConfirmText');
+const permissionAccept = document.getElementById('permissionAccept');
+const permissionCancel = document.getElementById('permissionCancel');
+let pendingPermission = null;
+
+const permissionConfirmations = {
+  usage: {
+    title: 'Acceso al uso de aplicaciones',
+    text: 'Este acceso permite a GameOpt identificar qué aplicación está en primer plano. ¿Quieres continuar y abrir la configuración de Android?'
+  },
+  overlay: {
+    title: 'Mostrar sobre otras aplicaciones',
+    text: 'Este permiso permitiría mostrar el panel flotante de GameOpt sobre otras aplicaciones. Es opcional. ¿Quieres continuar?'
+  },
+  notifications: {
+    title: 'Permitir notificaciones',
+    text: 'Las notificaciones sirven para informar si el servicio de supervisión está activo. ¿Quieres continuar y configurar este permiso?'
+  }
+};
+
+function closePermissionConfirmation() {
+  permissionConfirm.classList.remove('show');
+  pendingPermission = null;
+}
+
+document.querySelectorAll('[data-permission]').forEach(button => {
+  button.addEventListener('click', () => {
+    pendingPermission = button.dataset.permission;
+    const config = permissionConfirmations[pendingPermission];
+    if (!config) return;
+    document.getElementById('permissionConfirmTitle').textContent = config.title;
+    permissionConfirmText.textContent = config.text;
+    permissionConfirm.classList.add('show');
+    permissionCancel.focus();
+  });
+});
+
+permissionCancel.addEventListener('click', closePermissionConfirmation);
+permissionAccept.addEventListener('click', () => {
+  const permission = pendingPermission;
+  closePermissionConfirmation();
+  if (permission) requestAndroidPermission(permission);
+});
+permissionConfirm.addEventListener('click', event => {
+  if (event.target === permissionConfirm) closePermissionConfirmation();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && permissionConfirm.classList.contains('show')) {
+    closePermissionConfirmation();
+  }
+});
+
+function applyState() {
+  const toggle = document.getElementById('optToggle');
+  const status = document.getElementById('optStatus');
+  const boost = document.getElementById('boostBadge');
+  if (state.optimization) {
+    toggle.classList.add('active');
+    toggle.childNodes[0].textContent = 'OPTIMIZACIÓN ACTIVADA';
+    status.textContent = `Modo: ${getModeName(state.mode)}`;
+  } else {
+    toggle.classList.remove('active');
+    toggle.childNodes[0].textContent = 'OPTIMIZACIÓN DESACTIVADA';
+    status.textContent = 'Pulsa para activar';
+  }
+
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.mode === state.mode);
+  });
+
+  const isEsports = state.mode === 'esports' && state.optimization;
+  document.body.classList.toggle('esports-mode', isEsports);
+  if (boost) boost.style.display = isEsports ? 'inline-block' : 'none';
+
+  document.body.classList.remove('mode-gaming', 'mode-esports', 'mode-balanced', 'mode-lowend');
+  document.body.classList.add('mode-' + state.mode);
+  const lowNote=document.getElementById('lowEndNote'); if(lowNote) lowNote.hidden=state.mode!=='lowend';
+  if(state.mode!=='lowend' && state.features.fps && !document.hidden) requestAnimationFrame(fpsLoop);
+  updateModePanel();
+  updateTips();
+}
+
+function getModeName(mode) {
+  const names = { gaming: 'Gaming', esports: 'eSports', balanced: 'Equilibrado', lowend: 'Gama baja' };
+  return names[mode] || mode;
+}
+
+function startSession() {
+  if (!state.sessionStart) {
+    state.sessionStart = Date.now();
+    savePreferences();
+  }
+}
+
+function stopSession() {
+  state.sessionStart = null;
+  document.getElementById('sessionTimer').textContent = 'Sesión: 00:00';
+  savePreferences();
+}
+
+function updateSessionTimer() {
+  if (!state.sessionStart || !state.optimization) {
+    document.getElementById('sessionTimer').textContent = 'Sesión: 00:00';
+    return;
+  }
+  const elapsed = Math.max(0, Math.floor((Date.now() - state.sessionStart) / 1000));
+  const hours = Math.floor(elapsed / 3600);
+  const min = Math.floor((elapsed % 3600) / 60);
+  const sec = elapsed % 60;
+  const clock = hours > 0
+    ? `${String(hours).padStart(2,'0')}:${String(min).padStart(2,'0')}:${String(sec).padStart(2,'0')}`
+    : `${String(min).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+  document.getElementById('sessionTimer').textContent = `Sesión: ${clock}`;
+}
+
+document.getElementById('optToggle').addEventListener('click', () => {
+  state.optimization = !state.optimization;
+  vibrate(40);
+  if (state.optimization) startSession(); else stopSession();
+  applyState();
+  savePreferences();
+});
+
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.mode = btn.dataset.mode;
+    if (!state.optimization) {
+      state.optimization = true;
+      startSession();
+    }
+    vibrate(25);
+    applyState();
+    savePreferences();
+  });
+});
+
+let wakeLock = null;
+let backgroundBusy = false;
+let hiddenAt = null;
+
+async function requestScreenWakeLock() {
+  if (!state.background || document.visibilityState !== 'visible' || !('wakeLock' in navigator)) return false;
+  try {
+    if (wakeLock && !wakeLock.released) return true;
+    wakeLock = await navigator.wakeLock.request('screen');
+    wakeLock.addEventListener('release', () => {
+      wakeLock = null;
+      if (state.background) {
+        const status = document.getElementById('bgStatus');
+        if (status) status.textContent = 'Android o el navegador liberó el bloqueo de pantalla. La sesión queda guardada, pero GameOpt puede quedar suspendida.';
+      }
+    }, { once: true });
+    return true;
+  } catch (error) {
+    wakeLock = null;
+    return false;
+  }
+}
+
+async function releaseScreenWakeLock() {
+  if (!wakeLock) return;
+  const current = wakeLock;
+  wakeLock = null;
+  try { await current.release(); } catch (error) {}
+}
+
+async function toggleBackground(force, fromUser = true) {
+  if (backgroundBusy) return;
+  backgroundBusy = true;
+  const bgToggle = document.getElementById('bgToggle');
+  const bgStatus = document.getElementById('bgStatus');
+  const nextState = typeof force === 'boolean' ? force : !state.background;
+  state.background = nextState;
+  if (fromUser) vibrate(30);
+
+  try {
+    if (state.background) {
+      if (state.optimization) startSession();
+      savePreferences();
+      const locked = await requestScreenWakeLock();
+      bgToggle.classList.add('active');
+      bgToggle.childNodes[0].textContent = 'SEGUIMIENTO DE SESIÓN ACTIVADO';
+      bgStatus.textContent = locked
+        ? 'Pantalla activa mientras GameOpt está visible. Al cambiar de app, Android puede suspenderla; el servicio real requiere una app Android nativa.'
+        : 'Seguimiento guardado. Al volver se recuperará el tiempo, pero el navegador no garantiza ejecución continua en segundo plano.';
+    } else {
+      await releaseScreenWakeLock();
+      bgToggle.classList.remove('active');
+      bgToggle.childNodes[0].textContent = 'SEGUNDO PLANO DESACTIVADO';
+      bgStatus.textContent = 'La sesión se seguirá guardando mientras el navegador permita el almacenamiento.';
+      savePreferences();
+    }
+  } finally {
+    backgroundBusy = false;
+  }
+}
+
+document.getElementById('bgToggle').addEventListener('click', () => toggleBackground());
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    hiddenAt = Date.now();
+    savePreferences();
+    const notice = document.getElementById('sessionNotice');
+    if (notice) notice.textContent = 'GameOpt quedó en segundo plano. Android puede pausar o cerrar esta página; se guardó el estado para intentar recuperarlo al volver.';
+    return;
+  }
+
+  const returnedAt = Date.now();
+  const awaySeconds = hiddenAt ? Math.max(0, Math.round((returnedAt - hiddenAt) / 1000)) : 0;
+  hiddenAt = null;
+  updateSessionTimer();
+
+  const notice = document.getElementById('sessionNotice');
+  if (notice) {
+    notice.textContent = awaySeconds
+      ? `GameOpt volvió a estar visible. Se recuperó el estado y se sincronizó el temporizador tras ${awaySeconds} s fuera de pantalla. Esto no significa que el código haya seguido ejecutándose durante ese tiempo.`
+      : 'GameOpt volvió a estar visible. Estado y temporizador sincronizados.';
+  }
+
+  if (state.background) {
+    requestScreenWakeLock().then(locked => {
+      const status = document.getElementById('bgStatus');
+      if (status) status.textContent = locked
+        ? 'GameOpt está visible otra vez. Bloqueo de pantalla reactivado; Android aún puede suspender la página al salir.'
+        : 'GameOpt está visible otra vez. Sesión sincronizada; bloqueo de pantalla no disponible.';
+    });
+  }
+  savePreferences();
+});
+
+window.addEventListener('pagehide', () => {
+  savePreferences();
+  const notice = document.getElementById('sessionNotice');
+  if (notice) notice.textContent = 'GameOpt está cerrándose o quedando en segundo plano. Último estado guardado cuando el navegador lo permitió.';
+});
+
+window.addEventListener('pageshow', event => {
+  updateSessionTimer();
+  if (event.persisted) {
+    const notice = document.getElementById('sessionNotice');
+    if (notice) notice.textContent = 'Página restaurada desde la memoria del navegador. Se recuperó el estado de la sesión.';
+  }
+  if (state.background) requestScreenWakeLock();
+});
+
+function updateStats() {
+  if(state.features.stats===false)return;
+  const cores = navigator.hardwareConcurrency;
+  const coresEl = document.getElementById('cores');
+  const cpuSub = document.getElementById('cpuSub');
+  if (Number.isFinite(cores) && cores > 0) {
+    coresEl.textContent = `${cores}`;
+    cpuSub.textContent = 'Núcleos lógicos informados por el navegador';
+  } else {
+    coresEl.textContent = 'N/D';
+    cpuSub.textContent = 'El navegador no informa este dato';
+  }
+
+  const ramEl = document.getElementById('ram');
+  const ramSub = document.getElementById('ramSub');
+  const ramDetail = document.getElementById('ramDetail');
+  if (Number.isFinite(navigator.deviceMemory) && navigator.deviceMemory > 0) {
+    ramEl.textContent = `≈ ${navigator.deviceMemory} GB`;
+    ramSub.textContent = 'RAM total aproximada (dato reducido por privacidad)';
+  } else {
+    ramEl.textContent = 'N/D';
+    ramSub.textContent = 'Dato no disponible en este navegador';
+  }
+
+  // Chromium may expose memory used by this page only, never free device RAM.
+  const pageMemory = performance && performance.memory;
+  if (pageMemory && Number.isFinite(pageMemory.usedJSHeapSize)) {
+    const usedMB = Math.round(pageMemory.usedJSHeapSize / (1024 * 1024));
+    ramDetail.textContent = `GameOpt usa aprox. ${usedMB} MB de memoria JavaScript; no es la RAM libre del teléfono.`;
+  } else {
+    ramDetail.textContent = 'No se puede consultar la RAM libre del teléfono desde esta página.';
+  }
+}
+
+let batteryManager = null;
+let batteryListenersBound = false;
+async function updateBattery() {
+  if(state.features.battery===false)return;
+  if (!('getBattery' in navigator)) {
+    document.getElementById('battery').textContent = 'N/D';
+    document.getElementById('batterySub').textContent = 'API no soportada';
+    return;
+  }
+  try {
+    const battery = batteryManager || await navigator.getBattery();
+    batteryManager = battery;
+    if(!batteryListenersBound){battery.addEventListener('levelchange', updateBattery);battery.addEventListener('chargingchange', updateBattery);batteryListenersBound=true;}
+    const level = Math.round(battery.level * 100);
+    document.getElementById('battery').textContent = level + '%';
+    document.getElementById('batterySub').textContent = battery.charging ? 'Cargando' : 'Descargando';
+  } catch (e) {
+    document.getElementById('battery').textContent = 'N/D';
+  }
+}
+
+function updateNetwork() {
+  if(state.features.network===false)return;
+  const netEl = document.getElementById('network');
+  const netSub = document.getElementById('networkSub');
+  if (!navigator.onLine) {
+    netEl.textContent = 'Offline';
+    netSub.textContent = 'Sin conexión';
+    return;
+  }
+  const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  if (conn) {
+    netEl.textContent = (conn.effectiveType || conn.type || 'Online').toUpperCase();
+    netSub.textContent = conn.downlink ? `${conn.downlink} Mbps` : 'Conectado';
+  } else {
+    netEl.textContent = 'Online';
+    netSub.textContent = 'Conectado';
+  }
+}
+
+let frames = 0;
+let lastTime = performance.now();
+let fpsLastSample = 0;
+let fpsPaused = false;
+function setFpsState(label, detail) {
+  const el=document.getElementById('fpsState');
+  const sample=document.getElementById('fpsSample');
+  if(el) el.textContent=label;
+  if(sample && detail) sample.textContent=detail;
+}
+function fpsLoop(now) {
+  if (state.features.fps === false || state.mode === 'lowend') {
+    setFpsState('En pausa', state.mode === 'lowend' ? 'Pausado para reducir consumo en Gama baja' : 'Monitor desactivado');
+    return;
+  }
+  if (document.hidden) {
+    if (!fpsPaused) { setFpsState('Pausado','Pestaña en segundo plano'); fpsPaused=true; }
+    frames=0; lastTime=now; return;
+  }
+  if (fpsPaused) { fpsPaused=false; frames=0; lastTime=now; setFpsState('Esperando','Reanudando medición…'); }
+  frames++;
+  if (now - lastTime >= 1000) {
+    const elapsed=(now-lastTime)/1000;
+    const fps=Math.round(frames/elapsed);
+    document.getElementById('fps').textContent=fps;
+    state.fpsHistory.push({fps,at:Date.now()});
+    if (state.fpsHistory.length>30) state.fpsHistory.shift();
+    setFpsState('Midiendo',`${state.fpsHistory.length} muestras • GameOpt`);
+    drawFpsChart();
+    const reportedCores=Number(navigator.hardwareConcurrency)||0;
+    const fpsPart=Math.max(0,Math.min(60,fps))/60;
+    const cpuPart=Math.max(0,Math.min(8,reportedCores))/8;
+    const score=Math.round(((fpsPart*.7)+(cpuPart*.3))*100);
+    document.getElementById('perf').textContent=`${score}/100`;
+    document.getElementById('perfSub').textContent='Índice orientativo de GameOpt: cuadros observados + núcleos informados. No mide el teléfono ni el juego.';
+    frames=0; lastTime=now; fpsLastSample=now; updateSessionTimer();
+  }
+  requestAnimationFrame(fpsLoop);
+}
+function drawFpsChart(){
+  const canvas=document.getElementById('fpsChart'); if(!canvas)return;
+  const rect=canvas.getBoundingClientRect(); const dpr=Math.max(1,window.devicePixelRatio||1);
+  const w=Math.max(260,rect.width), h=92;
+  canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr);
+  const ctx=canvas.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
+  const vals=state.fpsHistory.map(x=>typeof x==='number'?x:x.fps);
+  if(!vals.length){ctx.fillStyle='#94a3b8';ctx.font='12px sans-serif';ctx.fillText('Esperando mediciones reales…',12,49);return;}
+  const max=Math.max(60,...vals), min=0, pad=9;
+  ctx.strokeStyle='rgba(148,163,184,.18)';ctx.lineWidth=1;
+  for(let i=1;i<=3;i++){const y=pad+(h-pad*2)*i/4;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+  ctx.strokeStyle=getComputedStyle(document.body).getPropertyValue('--accent').trim()||'#38bdf8';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.beginPath();
+  vals.forEach((v,i)=>{const x=pad+(w-pad*2)*(vals.length===1?1:i/(vals.length-1));const y=h-pad-(Math.max(min,Math.min(max,v))/max)*(h-pad*2);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();
+  const last=vals[vals.length-1];ctx.fillStyle='#e2e8f0';ctx.font='11px sans-serif';ctx.fillText(`${last} FPS`,pad,13);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){fpsPaused=true;setFpsState('Pausado','Pestaña en segundo plano');}else{frames=0;lastTime=performance.now();fpsPaused=false;setFpsState('Esperando','Reanudando medición…');}});
+window.addEventListener('resize',drawFpsChart);
+
+function updateTips() {
+  if(state.features.tips===false)return;
+  const tips = [];
+  if (!state.optimization) tips.push('Activa Optimización para iniciar el temporizador de sesión.');
+  if (state.mode === 'esports') tips.push('Modo eSports: animaciones y sombras desactivadas para menor carga visual.');
+  if (state.mode === 'gaming') tips.push('Modo Gaming: equilibrio entre rendimiento y experiencia visual.');
+  if (state.mode === 'balanced') tips.push('Modo Equilibrado: prioriza estabilidad.');
+  const bat = document.getElementById('battery').textContent;
+  if (bat !== '--' && bat !== 'N/D' && parseInt(bat) < 20) tips.push('Batería baja: considera conectar el cargador o reducir brillo.');
+  if (!navigator.onLine) tips.push('Sin conexión a internet. Algunos juegos online pueden fallar.');
+  tips.push('Cierra apps en segundo plano para liberar RAM y CPU.');
+  document.getElementById('tipsList').innerHTML = tips.map(t => `<li>${t}</li>`).join('');
+}
+
+
+// Panel de juegos GameOpt V3.2. Se conserva la clave de almacenamiento de V3.1.
+const GAME_STORAGE_KEY = 'gameopt_games_v3';
+let savedGames = loadGames();
+let selectedGameIds = new Set();
+
+function loadGames(){
+  const value = readRecoverable(GAME_STORAGE_KEY, []);
+  if (!Array.isArray(value)) return [];
+  return value.filter(game => game && typeof game === 'object').map(game => {
+    let category = game.profile || game.category || 'gaming';
+    if (category === 'esports') category = 'sports';
+    if (!['gaming','sports','balanced'].includes(category)) category = 'gaming';
+    return {...game, profile:category, favorite:!!game.favorite};
+  });
+}
+function saveGames(){
+  const ok = saveRecoverable(GAME_STORAGE_KEY, JSON.stringify(savedGames));
+  if (!ok) setGamesStatus('No se pudo guardar. El navegador bloqueó el almacenamiento o no tiene espacio. Tus datos anteriores se conservaron si fue posible crear una copia.');
+  return ok;
+}
+function setGamesStatus(message){ document.getElementById('gamesStatus').textContent = message; }
+function escapeGameText(value){
+  return String(value ?? '').replace(/[&<>"']/g, character => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[character]));
+}
+function getCategoryName(category){
+  return ({gaming:'Gaming', sports:'Sports', balanced:'Equilibrado'})[category] || 'Gaming';
+}
+function normalizeGameName(value){
+  return String(value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/[^a-z0-9]+/g,' ').trim();
+}
+const GAME_CATEGORY_RULES = [
+  {category:'sports', terms:['fc mobile','ea sports fc','fifa mobile','efootball','pes mobile','dream league soccer','dls','nba 2k','nba live','basketball','baseball','mlb','madden nfl','football manager','8 ball pool','golf clash','tennis clash','real racing','asphalt 9','asphalt legends','carx street','need for speed','nfs no limits','hill climb racing','f1 mobile','rocket league sideswipe']},
+  {category:'gaming', terms:['free fire','call of duty','cod mobile','pubg','mobile legends','mlbb','brawl stars','valorant','fortnite','minecraft','roblox','genshin impact','honkai','clash of clans','clash royale','among us','league of legends','wild rift','pokemon unite','terraria','ark survival','warzone','apex legends','standoff 2','critical ops','identity v','mortal kombat','genshin','honkai star rail','zenless zone zero','fall guys','subway surfers','geometry dash','plants vs zombies']},
+  {category:'balanced', terms:['candy crush','hay day','township','stardew valley','monument valley','cut the rope','angry birds','sudoku','chess','wordscapes','2048','pokemon go','pikmin bloom','temple run','crossy road','fruit ninja','brain test','cooking fever','good pizza great pizza','homescapes','gardenscapes','two dots','my talking tom','the sims']}
+];
+function suggestGameCategory(name, extract=''){
+  const n=normalizeGameName(name);
+  for (const group of GAME_CATEGORY_RULES) {
+    if (group.terms.some(term => n === normalizeGameName(term) || n.includes(normalizeGameName(term)))) {
+      return {category:group.category, confidence:'Alta', reason:'Coincide con un juego conocido'};
+    }
+  }
+  const text=normalizeGameName(name+' '+extract);
+  if (/\b(soccer|football|basketball|racing|racer|sports|tennis|baseball|golf|formula|f1|cricket|hockey|volleyball)\b/.test(text))
+    return {category:'sports', confidence:'Media', reason:'Se detectó un género deportivo'};
+  if (/\b(shooter|battle royale|moba|rpg|role playing|action|adventure|survival|multiplayer|fps)\b/.test(text))
+    return {category:'gaming', confidence:'Media', reason:'Se detectó un género de acción o competencia'};
+  return {category:'balanced', confidence:'Baja', reason:'No hay suficiente información; puedes cambiarla'};
+}
+function categoryOptions(selected){
+  return `<option value="gaming" ${selected==='gaming'?'selected':''}>🎮 Gaming</option>
+    <option value="sports" ${selected==='sports'?'selected':''}>🏅 Sports</option>
+    <option value="balanced" ${selected==='balanced'?'selected':''}>⚖️ Equilibrado</option>`;
+}
+function isGoodTitle(title, query){
+  const a=normalizeGameName(title), b=normalizeGameName(query);
+  if (!a || !b) return false;
+  return a===b || a.includes(b) || b.includes(a) ||
+    b.split(' ').filter(w=>w.length>2).every(w=>a.includes(w));
+}
+async function wikipediaSearch(query){
+  const exactUrl='https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+
+    encodeURIComponent('"'+query+'" (video game OR game)')+
+    '&gsrlimit=10&prop=pageimages%7Cextracts&piprop=thumbnail&pithumbsize=600&exintro=1&explaintext=1&exsentences=2&format=json&origin=*';
+  const broadUrl='https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+
+    encodeURIComponent(query+' video game')+
+    '&gsrlimit=10&prop=pageimages%7Cextracts&piprop=thumbnail&pithumbsize=600&exintro=1&explaintext=1&exsentences=2&format=json&origin=*';
+  const responses=await Promise.all([exactUrl,broadUrl].map(url=>fetch(url).then(r=>{if(!r.ok)throw Error('wiki');return r.json();}).catch(()=>null)));
+  const map=new Map();
+  responses.forEach(data=>Object.values(data?.query?.pages||{}).forEach(page=>{
+    const title=(page.title||'').replace(/\s*\((video game|video game series)\)$/i,'').trim();
+    if(title && isGoodTitle(title,query)) map.set(title.toLowerCase(),{title,image:page.thumbnail?.source||'',extract:page.extract||'',source:'Wikipedia'});
+  }));
+  return [...map.values()].sort((x,y)=>{
+    const q=normalizeGameName(query);
+    return (normalizeGameName(y.title)===q?1:0)-(normalizeGameName(x.title)===q?1:0);
+  });
+}
+async function commonsCoverSearch(query){
+  const terms=[query+' video game cover',query+' game cover art'];
+  const all=[];
+  for(const term of terms){
+    const url='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+
+      encodeURIComponent(term)+'&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url&iiurlwidth=600&format=json&origin=*';
+    try{
+      const response=await fetch(url);
+      if(!response.ok) continue;
+      const data=await response.json();
+      Object.values(data.query?.pages||{}).forEach(page=>{
+        const fileTitle=(page.title||'').replace(/^File:/,'');
+        const image=page.imageinfo?.[0]?.thumburl||page.imageinfo?.[0]?.url||'';
+        const norm=normalizeGameName(fileTitle), q=normalizeGameName(query);
+        if(image && norm.includes(q))
+          all.push({title:query,image,extract:'Imagen encontrada en Wikimedia Commons: '+fileTitle,source:'Wikimedia Commons'});
+      });
+    }catch(e){}
+  }
+  return all.slice(0,3);
+}
+async function searchGames(){
+  const query=document.getElementById('gameSearchInput').value.trim();
+  const results=document.getElementById('gameResults');
+  results.innerHTML='';
+  if(!query){setGamesStatus('Escribe el nombre de un juego para buscarlo.');return;}
+  setGamesStatus('Buscando coincidencias y portadas…');
+  try{
+    const wiki=await wikipediaSearch(query);
+    let candidates=wiki.slice(0,5);
+    if(!candidates.some(item=>item.image)) {
+      const commons=await commonsCoverSearch(query);
+      candidates=candidates.concat(commons);
+    }
+    candidates=candidates.filter(item=>isGoodTitle(item.title,query));
+    const seen=new Set();
+    candidates=candidates.filter(item=>{const k=normalizeGameName(item.title);if(seen.has(k))return false;seen.add(k);return true;});
+    if(!candidates.length){
+      renderManualGameResult(query,suggestGameCategory(query));
+      setGamesStatus('No apareció una portada suficientemente coincidente. Puedes guardar el juego sin imagen y elegir su categoría.');
+      return;
+    }
+    candidates.slice(0,6).forEach(item=>renderSearchResult(item,suggestGameCategory(item.title,item.extract)));
+    setGamesStatus('Revisa el nombre y la imagen. La categoría es una sugerencia automática que puedes cambiar.');
+  }catch(error){
+    renderManualGameResult(query,suggestGameCategory(query));
+    setGamesStatus('No se pudo consultar el catálogo. Puedes agregar el nombre manualmente; revisa tu conexión.');
+  }
+}
+function renderSearchResult(item,suggestion){
+  const results=document.getElementById('gameResults');
+  const card=document.createElement('div'); card.className='game-result';
+  const title=escapeGameText(item.title), image=escapeGameText(item.image||'');
+  card.innerHTML=(image?`<img loading="lazy" src="${image}" alt="Imagen de ${title}">`:
+    '<div style="height:118px;display:grid;place-items:center;color:var(--muted)">🎮 Sin portada confirmada</div>')+
+    `<div class="game-info"><strong>${title}</strong>
+    <small>${escapeGameText(item.source)}${image?' • Imagen encontrada':' • Sin imagen'}</small>
+    <div class="suggestion">Categoría sugerida: ${getCategoryName(suggestion.category)} (${suggestion.confidence})</div>
+    <small>${escapeGameText(suggestion.reason)}</small>
+    <label style="font-size:11px;color:var(--muted)">Corregir categoría</label>
+    <select class="category-select">${categoryOptions(suggestion.category)}</select>
+    <div class="game-actions"><button class="primary" type="button">Agregar</button><button type="button" class="cover-btn" data-cover-url>Portada URL</button><button type="button" class="cover-btn" data-cover-file>Elegir imagen</button></div><input type="file" accept="image/*" hidden data-cover-input></div>`;
+  const preview=card.querySelector('img');
+  if(preview) preview.addEventListener('error',()=>{preview.replaceWith(Object.assign(document.createElement('div'),{textContent:'🎮 Portada no disponible',style:'height:118px;display:grid;place-items:center;color:var(--muted)'}));});
+  card.querySelector('.primary').addEventListener('click',()=>{
+    addGame({name:item.title,image:item.image||'',profile:card.querySelector('select').value,source:item.source});
+  });
+  card.querySelector('[data-cover-url]').addEventListener('click',()=>{
+    const url=prompt('Pega el enlace directo de la imagen (https://…).');
+    if(url && /^https:\/\//i.test(url.trim())) { item.image=url.trim(); renderSearchResult(item, {category:card.querySelector('select').value,confidence:'Manual',reason:'Categoría elegida por ti'}); card.remove(); }
+    else if(url) setGamesStatus('Usa un enlace seguro que empiece por https://.');
+  });
+  const fileInput=card.querySelector('[data-cover-input]');
+  card.querySelector('[data-cover-file]').addEventListener('click',()=>fileInput.click());
+  fileInput.addEventListener('change',()=>{
+    const file=fileInput.files && fileInput.files[0]; if(!file)return;
+    if(!file.type.startsWith('image/') || file.size>700*1024){setGamesStatus('Elige una imagen válida de máximo 700 KB.');return;}
+    const reader=new FileReader(); reader.onload=()=>{item.image=String(reader.result||''); renderSearchResult(item,{category:card.querySelector('select').value,confidence:'Manual',reason:'Categoría elegida por ti'});card.remove();}; reader.readAsDataURL(file);
+  });
+  results.appendChild(card);
+}
+function renderManualGameResult(name,suggestion){
+  renderSearchResult({title:name,image:'',source:'Agregado manualmente'},suggestion);
+}
+function addGame(game){
+  if(savedGames.some(item=>normalizeGameName(item.name)===normalizeGameName(game.name))){
+    setGamesStatus('Ese juego ya está agregado. Puedes cambiar su categoría desde su tarjeta.');return;
+  }
+  const category=['gaming','sports','balanced'].includes(game.profile)?game.profile:'balanced';
+  savedGames.push({...game,profile:category,favorite:false,id:Date.now()+Math.random().toString(16).slice(2)});
+  saveGames();renderGames();setGamesStatus(game.name+' se agregó en '+getCategoryName(category)+'.');
+}
+function changeGameCategory(gameId,category){
+  if(!['gaming','sports','balanced'].includes(category))return;
+  const game=savedGames.find(item=>String(item.id)===String(gameId));if(!game)return;
+  game.profile=category;saveGames();renderGames();setGamesStatus(game.name+' ahora está en '+getCategoryName(category)+'.');
+}
+function toggleFavorite(gameId){
+  const game=savedGames.find(item=>String(item.id)===String(gameId));if(!game)return;
+  game.favorite=!game.favorite;saveGames();renderGames();
+  setGamesStatus(game.favorite?game.name+' se movió a Favoritos.':game.name+' volvió a '+getCategoryName(game.profile)+'.');
+}
+function updateSelectionStatus(){
+  const el=document.getElementById('selectionStatus');if(el)el.textContent=selectedGameIds.size+' juegos seleccionados.';
+  const del=document.getElementById('deleteSelectedGames');if(del)del.disabled=selectedGameIds.size===0;
+}
+function selectVisibleGames(select){
+  const query=(document.getElementById('savedGameSearch')?.value||'').trim().toLowerCase();
+  const filter=document.getElementById('savedGameFilter')?.value||'all';
+  savedGames.forEach(game=>{const match=(!query||String(game.name||'').toLowerCase().includes(query))&&(filter==='all'||filter==='favorites'?(filter!=='favorites'||game.favorite):game.profile===filter);if(match){if(select)selectedGameIds.add(String(game.id));else selectedGameIds.delete(String(game.id));}});
+  renderGames();
+}
+function deleteSelectedGames(){
+  if(!selectedGameIds.size)return;
+  const count=selectedGameIds.size;
+  if(!confirm('¿Eliminar '+count+' juego(s) seleccionados? Esta acción no se puede deshacer.'))return;
+  savedGames=savedGames.filter(game=>!selectedGameIds.has(String(game.id)));selectedGameIds.clear();saveGames();renderGames();setGamesStatus(count+' juego(s) eliminado(s).');
+}
+function renderGames(){
+  const query=(document.getElementById('savedGameSearch')?.value||'').trim().toLowerCase();
+  const filter=document.getElementById('savedGameFilter')?.value||'all';
+  const matches=game=>(!query || String(game.name||'').toLowerCase().includes(query)) &&
+    (filter==='all' || filter==='favorites' ? (filter!=='favorites' || game.favorite) : game.profile===filter);
+  ['gaming','sports','balanced'].forEach(category=>{
+    const grid=document.getElementById('gamesGrid-'+category);
+    const items=savedGames.filter(game=>game.profile===category&&!game.favorite&&matches(game));
+    document.getElementById('count-'+category).textContent=items.length+(items.length===1?' juego':' juegos');
+    renderGameCards(grid,items,category);
+  });
+  const favorites=savedGames.filter(game=>game.favorite&&matches(game));
+  document.getElementById('count-favorites').textContent=favorites.length+(favorites.length===1?' juego':' juegos');
+  renderGameCards(document.getElementById('gamesGrid-favorites'),favorites,'favorites');
+  updateSelectionStatus();
+}
+function renderGameCards(grid,items,category){
+  grid.innerHTML='';
+  if(!items.length){
+    grid.innerHTML='<div class="category-empty">'+(category==='favorites'?'Todavía no hay favoritos.':'Todavía no hay juegos '+getCategoryName(category)+'.')+'</div>';return;
+  }
+  items.forEach(game=>{
+    const card=document.createElement('div');card.className='game-card';
+    const name=escapeGameText(game.name),image=escapeGameText(game.image||''),id=escapeGameText(game.id);
+    card.innerHTML=(image?`<img loading="lazy" src="${image}" alt="Imagen de ${name}">`:
+      '<div style="height:118px;display:grid;place-items:center;font-size:34px;background:#182235">🎮</div>')+
+      `<div class="game-info"><label class="game-select-line"><input class="game-select-check" type="checkbox" data-select-game="${id}" ${selectedGameIds.has(String(game.id))?'checked':''}><span>Seleccionar este juego</span></label><strong>${name}</strong>
+      <span class="game-category-label">${getCategoryName(game.profile)}</span>
+      <label style="display:block;font-size:10px;color:var(--muted)" for="category-${id}">Cambiar categoría</label>
+      <select class="category-select" id="category-${id}">${categoryOptions(game.profile)}</select>
+      <div class="game-actions">
+      <button class="primary" type="button" data-action="profile">Activar</button>
+      <button type="button" data-action="favorite" class="favorite-btn">${game.favorite?'☆ Quitar':'⭐ Favorito'}</button>
+      <button type="button" data-action="open">Play Store</button>
+      <button type="button" class="cover-btn" data-action="cover-url">Portada URL</button>
+      <button type="button" class="cover-btn" data-action="cover-file">Imagen</button>
+      <button type="button" data-action="delete">Eliminar</button></div><input type="file" accept="image/*" hidden data-cover-input></div>`;
+    if(selectedGameIds.has(String(game.id)))card.classList.add('selected');
+    card.querySelector('[data-select-game]').addEventListener('change',event=>{if(event.target.checked)selectedGameIds.add(String(game.id));else selectedGameIds.delete(String(game.id));card.classList.toggle('selected',event.target.checked);updateSelectionStatus();});
+    const cover=card.querySelector('img');
+    if(cover) cover.addEventListener('error',()=>{cover.replaceWith(Object.assign(document.createElement('div'),{textContent:'🎮 Portada no disponible',style:'height:118px;display:grid;place-items:center;color:var(--muted)'}));});
+    card.querySelector('select').addEventListener('change',event=>changeGameCategory(game.id,event.target.value));
+    card.querySelector('[data-action="profile"]').addEventListener('click',()=>{
+      state.mode=game.profile==='sports'?'gaming':game.profile;
+      state.optimization=true;startSession();applyState();savePreferences();
+      setGamesStatus('Perfil '+getModeName(state.mode)+' activado para '+game.name+'.');
+    });
+    card.querySelector('[data-action="favorite"]').addEventListener('click',()=>toggleFavorite(game.id));
+    card.querySelector('[data-action="open"]').addEventListener('click',()=>{
+      window.open('https://play.google.com/store/search?q='+encodeURIComponent(game.name)+'&c=apps','_blank','noopener');
+    });
+    card.querySelector('[data-action="delete"]').addEventListener('click',()=>{
+      savedGames=savedGames.filter(item=>String(item.id)!==String(game.id));selectedGameIds.delete(String(game.id));saveGames();renderGames();
+      setGamesStatus(game.name+' se eliminó de tu lista.');
+    });
+    card.querySelector('[data-action="cover-url"]').addEventListener('click',()=>{
+      const url=prompt('Pega el enlace directo de la portada (https://…).');
+      if(url && /^https:\/\//i.test(url.trim())) { game.image=url.trim();saveGames();renderGames();setGamesStatus('Portada actualizada para '+game.name+'.'); }
+      else if(url) setGamesStatus('El enlace debe empezar por https://.');
+    });
+    const coverInput=card.querySelector('[data-cover-input]');
+    card.querySelector('[data-action="cover-file"]').addEventListener('click',()=>coverInput.click());
+    coverInput.addEventListener('change',()=>{
+      const file=coverInput.files&&coverInput.files[0];if(!file)return;
+      if(!file.type.startsWith('image/')||file.size>700*1024){setGamesStatus('Elige una imagen válida de máximo 700 KB.');return;}
+      const reader=new FileReader();reader.onload=()=>{game.image=String(reader.result||'');saveGames();renderGames();setGamesStatus('Imagen guardada para '+game.name+'.');};reader.readAsDataURL(file);
+    });
+    grid.appendChild(card);
+  });
+}
+document.querySelectorAll('[data-feature]').forEach(input=>input.addEventListener('change',()=>setFeature(input.dataset.feature,input.checked)));
+document.querySelectorAll('[data-permission-choice]').forEach(input=>input.addEventListener('change',()=>{state.permissionChoices[input.dataset.permissionChoice]=input.checked;savePreferences();}));
+document.getElementById('featuresAllOn').addEventListener('click',()=>{Object.keys(state.features).forEach(k=>state.features[k]=true);renderFeatureControls();savePreferences();document.getElementById('featureStatus').textContent='Todas las funciones activadas.';});
+document.getElementById('featuresAllOff').addEventListener('click',()=>{Object.keys(state.features).forEach(k=>state.features[k]=false);renderFeatureControls();savePreferences();document.getElementById('featureStatus').textContent='Todas las funciones desactivadas. Puedes volver a activar cada una.';});
+document.getElementById('selectAllGames').addEventListener('click',()=>selectVisibleGames(true));
+document.getElementById('clearGameSelection').addEventListener('click',()=>{selectedGameIds.clear();renderGames();});
+document.getElementById('deleteSelectedGames').addEventListener('click',deleteSelectedGames);
+document.getElementById('savedGameSearch').addEventListener('input',renderGames);
+document.getElementById('savedGameFilter').addEventListener('change',renderGames);
+document.getElementById('gameSearchBtn').addEventListener('click',searchGames);
+document.getElementById('gameSearchInput').addEventListener('keydown',event=>{if(event.key==='Enter')searchGames();});
+renderGames();
+window.addEventListener('storage', event => { if(event.key===GAME_STORAGE_KEY && event.newValue){ savedGames=loadGames(); selectedGameIds.clear(); renderGames(); } });
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.features.fps&&state.mode!=='lowend'){frames=0;lastTime=performance.now();requestAnimationFrame(fpsLoop);}else if(document.hidden){setFpsState('Pausado','Pestaña en segundo plano');}});
+window.addEventListener('online', updateNetwork);
+window.addEventListener('offline', updateNetwork);
+
+// Puente previsto para futura app nativa:
+// La app Android podrá exponer window.GameOptAndroid con métodos documentados
+// para iniciar/detener un Foreground Service y consultar su estado. Esta versión
+// web no invoca ni simula ese servicio: requiere implementación Kotlin/Android.
+loadPreferences();
+renderFeatureControls();
+updateStats();
+updateBattery();
+updateNetwork();
+renderHistory();
+setFpsState('Esperando','Preparando primera muestra…');
+drawFpsChart();
+if(state.features.fps && state.mode!=='lowend') requestAnimationFrame(fpsLoop);
+setInterval(()=>{if(state.features.network)updateNetwork();}, 10000);
+setInterval(()=>{if(state.features.battery)updateBattery();}, 30000);
+setInterval(updateSessionTimer, 1000);
+</script>
+</body>
+</html>

@@ -28,6 +28,13 @@ jobs:
         run: |
           unzip -o GameOptAndroid_Movil.zip -d extracted
 
+      - name: Fix Java and Kotlin versions
+        run: |
+          FILE="extracted/GameOptAndroid/app/build.gradle.kts"
+          sed -i 's/sourceCompatibility = JavaVersion.VERSION_1_8/sourceCompatibility = JavaVersion.VERSION_17/g' "$FILE"
+          sed -i 's/targetCompatibility = JavaVersion.VERSION_1_8/targetCompatibility = JavaVersion.VERSION_17/g' "$FILE"
+          grep -q 'sourceCompatibility' "$FILE" || sed -i '/defaultConfig {/i\    compileOptions {\n        sourceCompatibility = JavaVersion.VERSION_17\n        targetCompatibility = JavaVersion.VERSION_17\n    }' "$FILE"
+          
       - name: Build APK
         run: gradle -p extracted/GameOptAndroid assembleDebug
 
